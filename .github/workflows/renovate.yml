@@ -1,0 +1,31 @@
+# Runs Renovate against this repo, using renovate.json. See "Dependencies" in the README.
+name: Renovate
+
+on:
+  schedule:
+    # Daily, off the hour (GitHub delays scheduled runs on the hour). Before 04:00 in
+    # London all year, so Monday's run falls in lock file maintenance's default window.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: renovate
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
+        with:
+          # A token rather than GITHUB_TOKEN, as PRs opened with GITHUB_TOKEN don't run CI.
+          token: ${{ secrets.RENOVATE_TOKEN }}
+          renovate-version: 45.4.0
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          LOG_LEVEL: info
