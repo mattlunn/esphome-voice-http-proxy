@@ -72,15 +72,11 @@ class FakeClient:
         pass
 
     def event_names(self) -> list[str]:
-        return [
-            event_type.name.removeprefix("VOICE_ASSISTANT_") for event_type, _ in self.events
-        ]
+        return [event_type.name.removeprefix("VOICE_ASSISTANT_") for event_type, _ in self.events]
 
     def event_data(self, name: str) -> dict[str, str]:
         return next(
-            data
-            for event_type, data in self.events
-            if event_type.name == f"VOICE_ASSISTANT_{name}"
+            data for event_type, data in self.events if event_type.name == f"VOICE_ASSISTANT_{name}"
         )
 
 

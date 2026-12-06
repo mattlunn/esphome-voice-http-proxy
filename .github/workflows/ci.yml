@@ -11,23 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
-      - run: uv lock
-      - uses: actions/upload-artifact@v4
-        with:
-          name: uv-lock
-          path: uv.lock
-      - run: uv sync
-      - run: |
-          uv run ruff format
-          uv run ruff check --fix || true
-          git diff > formatting.patch
-      - uses: actions/upload-artifact@v4
-        with:
-          name: formatting
-          path: formatting.patch
-      - run: uv run pytest
+      - run: uv sync --locked
       - run: uv run ruff check
-      - run: test ! -s formatting.patch
+      - run: uv run ruff format --check
+      - run: uv run pytest
 
   docker:
     needs: test

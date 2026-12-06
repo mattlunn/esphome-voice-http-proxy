@@ -280,4 +280,3 @@ async def test_set_wake_words_rejects_too_many(make_satellite):
 
     with pytest.raises(InvalidWakeWord):
         await satellite.set_wake_words(["okay_nabu", "alexa", "hey_jarvis"])
-
