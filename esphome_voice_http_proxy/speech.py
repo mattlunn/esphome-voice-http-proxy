@@ -57,8 +57,9 @@ class Speech:
             finally:
                 sender.cancel()
 
-    async def synthesize(self, text: str) -> bytes:
-        voice = SynthesizeVoice(name=self._voice) if self._voice else None
+    async def synthesize(self, text: str, voice_name: str | None = None) -> bytes:
+        name = voice_name or self._voice
+        voice = SynthesizeVoice(name=name) if name else None
         output = io.BytesIO()
         wav: wave.Wave_write | None = None
 

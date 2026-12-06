@@ -227,6 +227,24 @@ async def test_announce_text(make_satellite, client, speech):
     assert client.announcements[0]["text"] == "Someone's at the door"
 
 
+async def test_announce_in_another_voice(make_satellite, speech):
+    satellite = make_satellite()
+
+    await satellite.on_connect()
+    await satellite.announce("Hallo", None, None, False, "de_DE-kerstin-medium")
+
+    assert speech.voices == ["de_DE-kerstin-medium"]
+
+
+async def test_replies_use_the_default_voice(make_satellite, speech):
+    satellite = make_satellite()
+
+    await satellite.on_connect()
+    await speak(satellite)
+
+    assert speech.voices == [None]
+
+
 async def test_announce_media_url_skips_text_to_speech(make_satellite, client, speech):
     satellite = make_satellite()
 

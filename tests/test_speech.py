@@ -70,3 +70,21 @@ async def test_synthesize_returns_a_wav():
     with wave.open(io.BytesIO(wav)) as audio:
         assert audio.getframerate() == 22050
         assert audio.getnframes() == 100
+
+
+async def test_synthesize_can_use_another_voice():
+    voices = []
+
+    async def tts(reader, writer):
+        event = await async_read_event(reader)
+        voices.append(Synthesize.from_event(event).voice.name)
+
+        await async_write_event(AudioStart(rate=22050, width=2, channels=1).event(), writer)
+        await async_write_event(AudioStop().event(), writer)
+
+    server, uri = await serve(tts)
+
+    async with server:
+        await Speech(uri, uri, "en_GB-test", "en").synthesize("Hallo", "de_DE-test")
+
+    assert voices == ["de_DE-test"]
