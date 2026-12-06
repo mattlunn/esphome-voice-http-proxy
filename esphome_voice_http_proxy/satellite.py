@@ -214,7 +214,8 @@ class Satellite:
 
         if unknown:
             raise InvalidWakeWord(
-                f"{', '.join(unknown)} isn't on {self.config.id}; it has {', '.join(sorted(available))}"
+                f"{', '.join(unknown)} isn't on {self.config.id}; "
+                f"it has {', '.join(sorted(available))}"
             )
 
         if len(wake_word_ids) > self.max_active_wake_words:
@@ -333,7 +334,9 @@ class Satellite:
 
         self._event(VoiceAssistantEventType.VOICE_ASSISTANT_TTS_END, {"url": url})
 
-    def _event(self, event_type: VoiceAssistantEventType, data: dict[str, str] | None = None) -> None:
+    def _event(
+        self, event_type: VoiceAssistantEventType, data: dict[str, str] | None = None
+    ) -> None:
         self._client.send_voice_assistant_event(event_type, data or {})
 
     def _notify(self, event: dict[str, Any]) -> None:
@@ -341,7 +344,9 @@ class Satellite:
             try:
                 await self._webhook.send({**event, "satellite": self.config.id})
             except Exception:
-                logger.warning("%s: %s webhook failed", self.config.id, event["event"], exc_info=True)
+                logger.warning(
+                    "%s: %s webhook failed", self.config.id, event["event"], exc_info=True
+                )
 
         task = asyncio.create_task(send())
         self._background.add(task)

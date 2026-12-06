@@ -169,7 +169,9 @@ def create_app(settings: Settings, satellites: dict[str, Satellite], media: Medi
 
 
 def main() -> FastAPI:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
 
     settings = Settings.from_env()
     media = MediaStore(settings.public_url)

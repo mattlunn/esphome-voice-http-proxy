@@ -11,7 +11,9 @@ pytestmark = pytest.mark.anyio
 
 
 async def speak(satellite, wake_word="Alexa", chunks=(b"\x01\x02", b"\x03\x04")):
-    port = await satellite.handle_start("conversation-1", 0, VoiceAssistantAudioSettings(), wake_word)
+    port = await satellite.handle_start(
+        "conversation-1", 0, VoiceAssistantAudioSettings(), wake_word
+    )
 
     for chunk in chunks:
         await satellite.handle_audio(chunk)

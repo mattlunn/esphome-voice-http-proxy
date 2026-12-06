@@ -23,8 +23,10 @@ def test_from_env():
     settings = Settings.from_env(ENV)
     kitchen, office = settings.satellites
 
-    assert (kitchen.port, kitchen.encryption_key, kitchen.wake_word) == (6053, "shared-key", "alexa")
-    assert (office.port, office.encryption_key, office.wake_word) == (6054, "own-key", None)
+    assert (kitchen.port, kitchen.encryption_key) == (6053, "shared-key")
+    assert kitchen.wake_word == "alexa"
+    assert (office.port, office.encryption_key) == (6054, "own-key")
+    assert office.wake_word is None
     assert settings.public_url == "http://proxy.example:8000"
     assert settings.api_token is None
     assert settings.language == "en"
