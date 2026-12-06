@@ -2,8 +2,8 @@ FROM python:3.14-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/uv
 
-RUN useradd --system --uid 1000 proxy && mkdir /app && chown proxy /app
-USER proxy
+RUN useradd --system --uid 1000 voice && mkdir /app && chown voice /app
+USER voice
 
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_CACHE_DIR=/tmp/uv-cache
