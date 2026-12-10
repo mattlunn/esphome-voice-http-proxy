@@ -85,6 +85,7 @@ class FakeSpeech:
         self.transcript = "turn the lights on"
         self.heard: list[bytes] = []
         self.spoken: list[str] = []
+        self.voices: list[str | None] = []
         self.transcribe_error: Exception | None = None
 
     async def transcribe(self, audio: AsyncIterator[bytes]) -> str:
@@ -96,8 +97,9 @@ class FakeSpeech:
 
         return self.transcript
 
-    async def synthesize(self, text: str) -> bytes:
+    async def synthesize(self, text: str, voice_name: str | None = None) -> bytes:
         self.spoken.append(text)
+        self.voices.append(voice_name)
 
         return b"RIFF" + text.encode()
 

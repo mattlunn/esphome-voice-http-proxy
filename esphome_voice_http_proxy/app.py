@@ -44,6 +44,7 @@ class AnnounceRequest(BaseModel):
     media_url: str | None = None
     preannounce_media_url: str | None = None
     start_conversation: bool = False
+    voice: str | None = None
 
     @model_validator(mode="after")
     def needs_something_to_play(self) -> AnnounceRequest:
@@ -141,7 +142,11 @@ def create_app(settings: Settings, satellites: dict[str, Satellite], media: Medi
     @app.post("/satellites/{satellite_id}/announce", dependencies=authorized)
     async def announce(satellite_id: str, body: AnnounceRequest) -> dict:
         success = await satellite(satellite_id).announce(
-            body.text, body.media_url, body.preannounce_media_url, body.start_conversation
+            body.text,
+            body.media_url,
+            body.preannounce_media_url,
+            body.start_conversation,
+            body.voice,
         )
 
         return {"success": success}

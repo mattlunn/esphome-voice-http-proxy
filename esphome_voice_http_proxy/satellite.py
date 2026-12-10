@@ -40,7 +40,7 @@ class InvalidWakeWord(Exception):
 class SpeechService(Protocol):
     async def transcribe(self, audio: AsyncIterator[bytes]) -> str: ...
 
-    async def synthesize(self, text: str) -> bytes: ...
+    async def synthesize(self, text: str, voice_name: str | None = None) -> bytes: ...
 
 
 class WebhookService(Protocol):
@@ -175,6 +175,7 @@ class Satellite:
         media_url: str | None,
         preannounce_media_url: str | None,
         start_conversation: bool,
+        voice: str | None = None,
     ) -> bool:
         self._require(VoiceAssistantFeature.ANNOUNCE)
 
@@ -182,7 +183,7 @@ class Satellite:
             if not text:
                 raise ValueError("An announcement needs text or a media_url")
 
-            media_url = self._media.add(await self._speech.synthesize(text))
+            media_url = self._media.add(await self._speech.synthesize(text, voice))
 
         finished = await self._client.send_voice_assistant_announcement_await_response(
             media_id=media_url,
