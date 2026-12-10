@@ -84,6 +84,17 @@ def test_announce(api, client):
     assert client.announcements[0]["text"] == "Dinner's ready"
 
 
+def test_announce_in_another_voice(api, speech):
+    response = api.post(
+        "/satellites/kitchen/announce",
+        headers=AUTH,
+        json={"text": "Hallo", "voice": "de_DE-kerstin-medium"},
+    )
+
+    assert response.json() == {"success": True}
+    assert speech.voices == ["de_DE-kerstin-medium"]
+
+
 def test_announce_needs_text_or_media(api):
     assert api.post("/satellites/kitchen/announce", headers=AUTH, json={}).status_code == 422
 

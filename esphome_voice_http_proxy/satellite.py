@@ -40,7 +40,7 @@ class InvalidWakeWord(Exception):
 class SpeechService(Protocol):
     async def transcribe(self, audio: AsyncIterator[bytes]) -> str: ...
 
-    async def synthesize(self, text: str) -> bytes: ...
+    async def synthesize(self, text: str, voice_name: str | None = None) -> bytes: ...
 
 
 class WebhookService(Protocol):
@@ -115,6 +115,13 @@ class Satellite:
             logger.error("%s can't stream audio over the API, so can't be used", self.config.id)
             return
 
+        # ESPHome only reports wake words to the connection subscribed to its voice assistant.
+        self._unsubscribe = self._client.subscribe_voice_assistant(
+            handle_start=self.handle_start,
+            handle_stop=self.handle_stop,
+            handle_audio=self.handle_audio,
+        )
+
         await self._load_wake_words()
 
         if self.config.wake_word and self.active_wake_words != [self.config.wake_word]:
@@ -123,11 +130,6 @@ class Satellite:
             except InvalidWakeWord as error:
                 logger.error("Can't set the configured wake word: %s", error)
 
-        self._unsubscribe = self._client.subscribe_voice_assistant(
-            handle_start=self.handle_start,
-            handle_stop=self.handle_stop,
-            handle_audio=self.handle_audio,
-        )
         self.connected = True
         logger.info("%s connected", self.config.id)
         self._notify({"event": "connected"})
@@ -175,6 +177,7 @@ class Satellite:
         media_url: str | None,
         preannounce_media_url: str | None,
         start_conversation: bool,
+        voice: str | None = None,
     ) -> bool:
         self._require(VoiceAssistantFeature.ANNOUNCE)
 
@@ -182,7 +185,7 @@ class Satellite:
             if not text:
                 raise ValueError("An announcement needs text or a media_url")
 
-            media_url = self._media.add(await self._speech.synthesize(text))
+            media_url = self._media.add(await self._speech.synthesize(text, voice))
 
         finished = await self._client.send_voice_assistant_announcement_await_response(
             media_id=media_url,

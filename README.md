@@ -118,7 +118,7 @@ If the `command` request fails or times out, the satellite shows its error state
 | `GET /health` | `{"status": "ok"}`. |
 | `GET /satellites` | Every satellite: `connected`, whether it supports `timers` and `announce`, its `available_wake_words`, `active_wake_words` and `max_active_wake_words`. |
 | `GET /satellites/{id}` | One satellite, as above. |
-| `POST /satellites/{id}/announce` | `{"text": "Dinner's ready"}` speaks text; `{"media_url": "..."}` plays audio instead. Also takes `preannounce_media_url` (a chime to play first) and `start_conversation` (listen for a reply afterwards). Returns `{"success": true}` once it has finished playing. |
+| `POST /satellites/{id}/announce` | `{"text": "Dinner's ready"}` speaks text, in `voice` if given (any voice the text-to-speech server has, e.g. `de_DE-kerstin-medium`), otherwise `TTS_VOICE`; `{"media_url": "..."}` plays audio instead. Also takes `preannounce_media_url` (a chime to play first) and `start_conversation` (listen for a reply afterwards). Returns `{"success": true}` once it has finished playing. |
 | `POST /satellites/{id}/timers/{timer_id}` | `{"event": "started", "name": "pasta", "total_seconds": 600, "seconds_left": 600, "is_active": true}`. `event` is `started`, `updated`, `cancelled` or `finished`. The satellite shows timers and rings on `finished`; your app keeps time. |
 | `PUT /satellites/{id}/wake-words` | `{"active": ["okay_nabu"]}`. Returns the satellite. |
 

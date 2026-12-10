@@ -5,12 +5,12 @@ version = "0.0.0"
 description = "Run ESPHome voice satellites, like the Home Assistant Voice Preview Edition, from your own app over HTTP"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
-    "aioesphomeapi==46.33.0",
-    "fastapi==0.165.0",
+    "aioesphomeapi==46.34.0",
+    "fastapi==0.166.0",
     "httpx",
-    "uvicorn==0.55.0",
+    "uvicorn==0.56.0",
     "wyoming==1.12.0",
 ]
 

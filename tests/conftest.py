@@ -38,6 +38,11 @@ class FakeClient:
         )
 
     async def get_voice_assistant_configuration(self, timeout: float) -> SimpleNamespace:
+        if self.handlers is None:
+            return SimpleNamespace(
+                available_wake_words=[], active_wake_words=[], max_active_wake_words=0
+            )
+
         return SimpleNamespace(
             available_wake_words=[
                 SimpleNamespace(id="okay_nabu", wake_word="Okay Nabu"),
@@ -85,6 +90,7 @@ class FakeSpeech:
         self.transcript = "turn the lights on"
         self.heard: list[bytes] = []
         self.spoken: list[str] = []
+        self.voices: list[str | None] = []
         self.transcribe_error: Exception | None = None
 
     async def transcribe(self, audio: AsyncIterator[bytes]) -> str:
@@ -96,8 +102,9 @@ class FakeSpeech:
 
         return self.transcript
 
-    async def synthesize(self, text: str) -> bytes:
+    async def synthesize(self, text: str, voice_name: str | None = None) -> bytes:
         self.spoken.append(text)
+        self.voices.append(voice_name)
 
         return b"RIFF" + text.encode()
 
