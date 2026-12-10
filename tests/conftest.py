@@ -38,6 +38,11 @@ class FakeClient:
         )
 
     async def get_voice_assistant_configuration(self, timeout: float) -> SimpleNamespace:
+        if self.handlers is None:
+            return SimpleNamespace(
+                available_wake_words=[], active_wake_words=[], max_active_wake_words=0
+            )
+
         return SimpleNamespace(
             available_wake_words=[
                 SimpleNamespace(id="okay_nabu", wake_word="Okay Nabu"),
