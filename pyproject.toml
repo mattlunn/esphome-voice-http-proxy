@@ -8,7 +8,7 @@ license = "MIT"
 requires-python = ">=3.15"
 dependencies = [
     "aioesphomeapi==46.34.0",
-    "fastapi==0.166.0",
+    "fastapi==0.168.0",
     "httpx",
     "uvicorn==0.56.0",
     "wyoming==1.12.0",
