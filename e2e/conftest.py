@@ -55,6 +55,8 @@ def api(
         "API_TOKEN": API_TOKEN,
     }
 
+    started = False
+
     try:
         subprocess.run([*COMPOSE, "up", "--detach", "--wait"], env=env, check=True)
 
@@ -64,13 +66,14 @@ def api(
             timeout=60,
         ) as client:
             wait_for("the satellite to connect", lambda: webhook.named("connected"))
+            started = True
             yield client
     finally:
         # The logs are only useful, and only shown, when something went wrong.
         capture = request.config.pluginmanager.getplugin("capturemanager")
 
         with capture.global_and_fixture_disabled():
-            if request.session.testsfailed or not webhook.named("connected"):
+            if request.session.testsfailed or not started:
                 subprocess.run([*COMPOSE, "logs", "--no-color"], env=env)
 
             subprocess.run([*COMPOSE, "down", "--volumes"], env=env, capture_output=True)
