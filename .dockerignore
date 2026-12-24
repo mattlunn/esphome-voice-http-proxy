@@ -2,4 +2,5 @@
 .github
 .venv
 tests
+e2e
 **/__pycache__

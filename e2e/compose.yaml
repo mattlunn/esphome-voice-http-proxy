@@ -1,0 +1,46 @@
+# The proxy with a real speech-to-text and text-to-speech server. The satellite and the
+# webhook it talks to are run by the tests, on the host. See "Development" in the README.
+name: esphome-voice-http-proxy-e2e
+
+services:
+  proxy:
+    image: ${IMAGE:-esphome-voice-http-proxy:e2e}
+    environment:
+      SATELLITES: '[{"id": "e2e", "host": "host.docker.internal", "port": 16053, "wake_word": "alexa"}]'
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      STT_URI: tcp://whisper:10300
+      TTS_URI: tcp://piper:10200
+      PUBLIC_URL: http://localhost:18000
+      WEBHOOK_URL: http://host.docker.internal:18080/voice
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN}
+      API_TOKEN: ${API_TOKEN}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - 127.0.0.1:18000:8000
+    healthcheck:
+      test: python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 2s
+      retries: 30
+
+  whisper:
+    image: rhasspy/wyoming-whisper:3.13.0
+    command: --language en --vad-endpointing 0.7
+    ports:
+      - 127.0.0.1:20300:10300
+    # Listens once it has downloaded its model.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/10300"]
+      interval: 2s
+      retries: 90
+
+  piper:
+    image: rhasspy/wyoming-piper:2.5.7
+    # A 16 kHz voice, as it also speaks the commands, which satellites stream at 16 kHz.
+    command: --voice en_GB-southern_english_female-low
+    ports:
+      - 127.0.0.1:20200:10200
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/10200"]
+      interval: 2s
+      retries: 90

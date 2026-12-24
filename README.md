@@ -123,3 +123,24 @@ If the `command` request fails or times out, the satellite shows its error state
 | `PUT /satellites/{id}/wake-words` | `{"active": ["okay_nabu"]}`. Returns the satellite. |
 
 Errors are `{"error": {"type": "...", "detail": "..."}}` with a `4xx` or `5xx` status: `401` without the token, `404` for an unknown satellite, `422` for an invalid body or wake word, `501` when the satellite doesn't support the request, and `503` when it isn't connected.
+
+## Development
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync
+uv run ruff check && uv run ruff format --check
+uv run pytest
+```
+
+### End-to-end test
+
+This runs the built image with real `wyoming-whisper` and `wyoming-piper` servers, a pretend satellite that speaks ESPHome's encrypted native API, and a pretend app to receive the webhook. It speaks a command and checks that the app gets the text and the satellite plays the reply, then tries announcements, timers, wake words and reconnecting. It needs Docker, and no satellite.
+
+```sh
+docker build -t esphome-voice-http-proxy:e2e .
+uv run pytest e2e
+```
+
+CI runs it on every pull request, and before publishing each release. It doesn't cover what only a real device can show, such as hearing its wake word or playing audio.

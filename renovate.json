@@ -47,6 +47,16 @@
       ]
     },
     {
+      "description": "The end-to-end test's speech servers aren't in the image, so they don't release",
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "groupName": "end-to-end test images",
+      "addLabels": [
+        "release:none"
+      ]
+    },
+    {
       "description": "Actions don't change the image, so they don't release",
       "matchManagers": [
         "github-actions"
