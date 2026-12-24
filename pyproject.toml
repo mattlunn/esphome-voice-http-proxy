@@ -33,3 +33,5 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+# e2e needs Docker, so only runs when asked for: uv run pytest e2e
+testpaths = ["tests"]

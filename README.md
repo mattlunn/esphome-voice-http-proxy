@@ -123,3 +123,39 @@ If the `command` request fails or times out, the satellite shows its error state
 | `PUT /satellites/{id}/wake-words` | `{"active": ["okay_nabu"]}`. Returns the satellite. |
 
 Errors are `{"error": {"type": "...", "detail": "..."}}` with a `4xx` or `5xx` status: `401` without the token, `404` for an unknown satellite, `422` for an invalid body or wake word, `501` when the satellite doesn't support the request, and `503` when it isn't connected.
+
+## Development
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync
+uv run ruff check && uv run ruff format --check
+uv run pytest
+```
+
+### End-to-end test
+
+This runs the built image with real `wyoming-whisper` and `wyoming-piper` servers, a pretend satellite that speaks ESPHome's encrypted native API, and a pretend app to receive the webhook. It speaks a command and checks that the app gets the text and the satellite plays the reply, then tries announcements, timers, wake words and reconnecting. It needs Docker, and no satellite.
+
+```sh
+docker build -t esphome-voice-http-proxy:e2e .
+uv run pytest e2e
+```
+
+CI runs it on every pull request, and the Release workflow runs it before publishing. It doesn't cover what only a real device can show, such as hearing its wake word or playing audio.
+
+### Releasing
+
+Merging to `main` doesn't release anything. Each pull request needs exactly one of these labels, which a check enforces:
+
+| Label | Release |
+|---|---|
+| `release:major` | Breaking changes: `1.4.2` → `2.0.0` |
+| `release:minor` | New features: `1.4.2` → `1.5.0` |
+| `release:patch` | Fixes and dependency upgrades: `1.4.2` → `1.4.3` |
+| `release:none` | Doesn't need a release (docs, CI). Picked up by the next one. |
+
+To release, run the **Release** workflow (Actions → Release → Run workflow). It bumps the newest `vX.Y.Z` tag by the largest label among the pull requests merged since that release, runs the unit and end-to-end tests, pushes the Docker tags, and creates a GitHub release with notes generated from their titles, grouped by label (see `.github/release.yml`). The `version` in `pyproject.toml` isn't used. Renovate labels its own pull requests.
+
+It fails, naming the culprit, if a commit on `main` has no merged pull request or a pull request doesn't have exactly one label. Labels are read at the time, so correct one on the merged pull request and run it again. For a commit that was pushed straight to `main`, run it with the version to publish. Merge commits and squash merges both work. Don't combine pull requests into another one, as only the outer one's label counts.
