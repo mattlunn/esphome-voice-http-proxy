@@ -143,4 +143,21 @@ docker build -t esphome-voice-http-proxy:e2e .
 uv run pytest e2e
 ```
 
-CI runs it on every pull request, and before publishing each release. It doesn't cover what only a real device can show, such as hearing its wake word or playing audio.
+CI runs it on every pull request, and the Release workflow runs it before publishing. It doesn't cover what only a real device can show, such as hearing its wake word or playing audio.
+
+### Releasing
+
+Merging to `main` doesn't release anything. Each pull request needs exactly one of these labels, which a check enforces:
+
+| Label | Release |
+|---|---|
+| `release:major` | Breaking changes: `1.4.2` → `2.0.0` |
+| `release:minor` | New features: `1.4.2` → `1.5.0` |
+| `release:patch` | Fixes and dependency upgrades: `1.4.2` → `1.4.3` |
+| `release:none` | Doesn't need a release (docs, CI). Picked up by the next one. |
+
+After each merge, the **Draft release** workflow updates a draft on the [releases page](https://github.com/mattlunn/esphome-voice-http-proxy/releases) with everything merged since the last release. Only people with write access can see it. If nothing merged needs a release, there's no draft.
+
+To release, run the **Release** workflow (Actions → Release → Run workflow), rather than publishing the draft by hand, which would tag a version with no Docker image. It bumps the newest `vX.Y.Z` tag by the largest label among those pull requests, runs the unit and end-to-end tests, pushes the Docker tags, and publishes the draft. The `version` in `pyproject.toml` isn't used. Renovate labels its own pull requests.
+
+Both workflows fail, naming the culprit, if a commit on `main` has no merged pull request or a pull request doesn't have exactly one label. Labels are read at the time, so correct one on the merged pull request and run the workflow again. For a commit that was pushed straight to `main`, run Release with the version to publish. Merge commits and squash merges both work. Don't combine pull requests into another one, as only the outer one's label counts.
