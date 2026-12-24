@@ -145,9 +145,13 @@ uv run pytest e2e
 
 CI runs it on every pull request, and the Release workflow runs it before publishing. It doesn't cover what only a real device can show, such as hearing its wake word or playing audio.
 
+### Dependencies
+
+[Renovate](https://docs.renovatebot.com) runs daily from `.github/workflows/renovate.yml`, using `renovate.json`, and opens pull requests once an update is 2 days old. It merges minor and patch updates itself, on a later run, if the required checks pass, which include the end-to-end test. Major updates are left to review. Merged updates ship with the next weekly release.
+
 ### Releasing
 
-Merging to `main` doesn't release anything. Each pull request needs exactly one of these labels, which a check enforces:
+Merging to `main` doesn't release anything straight away. Each pull request needs exactly one of these labels, which a check enforces:
 
 | Label | Release |
 |---|---|
@@ -156,6 +160,6 @@ Merging to `main` doesn't release anything. Each pull request needs exactly one 
 | `release:patch` | Fixes and dependency upgrades: `1.4.2` → `1.4.3` |
 | `release:none` | Doesn't need a release (docs, CI). Picked up by the next one. |
 
-To release, run the **Release** workflow (Actions → Release → Run workflow). It bumps the newest `vX.Y.Z` tag by the largest label among the pull requests merged since that release, runs the unit and end-to-end tests, pushes the Docker tags, and creates a GitHub release with notes generated from their titles, grouped by label (see `.github/release.yml`). The `version` in `pyproject.toml` isn't used. Renovate labels its own pull requests.
+The **Release** workflow releases everything merged to `main` every Wednesday, if anything needs it. To release sooner, run it by hand (Actions → Release → Run workflow). It bumps the newest `vX.Y.Z` tag by the largest label among the pull requests merged since that release, runs the unit and end-to-end tests, pushes the Docker tags, and creates a GitHub release with notes generated from their titles, grouped by label (see `.github/release.yml`). The `version` in `pyproject.toml` isn't used. Renovate labels its own pull requests.
 
 It fails, naming the culprit, if a commit on `main` has no merged pull request or a pull request doesn't have exactly one label. Labels are read at the time, so correct one on the merged pull request and run it again. For a commit that was pushed straight to `main`, run it with the version to publish. Merge commits and squash merges both work. Don't combine pull requests into another one, as only the outer one's label counts.

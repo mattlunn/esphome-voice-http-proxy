@@ -8,7 +8,8 @@
   "labels": [
     "dependencies"
   ],
-  "separateMajorMinor": false,
+  "minimumReleaseAge": "2 days",
+  "automergeStrategy": "merge-commit",
   "customManagers": [
     {
       "customType": "regex",
@@ -24,6 +25,16 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Merged once the required checks pass. Majors are left to review.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "lockFileMaintenance"
+      ],
+      "automerge": true
+    },
     {
       "description": "Everything in the image comes in one PR",
       "matchManagers": [
