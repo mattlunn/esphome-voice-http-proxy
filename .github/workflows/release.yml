@@ -4,8 +4,9 @@ name: Release
 
 on:
   schedule:
-    # Wednesday daytime, so a failure is seen, and off the hour, when GitHub is busy.
-    - cron: "23 10 * * 3"
+    # Thursdays at 18:00
+    - cron: "0 18 * * 4"
+      timezone: Europe/London
   workflow_dispatch:
     inputs:
       version:
