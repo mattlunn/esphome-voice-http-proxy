@@ -216,6 +216,18 @@ async def test_abort_cancels_the_pipeline(make_satellite, client, webhook):
     assert "command" not in [event["event"] for event in webhook.events]
 
 
+async def test_abort_while_listening_tells_the_satellite_it_has_finished(make_satellite, client):
+    satellite = make_satellite()
+
+    await satellite.on_connect()
+    await satellite.handle_start("conversation-1", 0, VoiceAssistantAudioSettings(), "Alexa")
+    await settle()
+    await satellite.handle_stop(True)
+    await settle()
+
+    assert client.event_names() == ["RUN_START", "STT_START", "RUN_END"]
+
+
 async def test_announce_text(make_satellite, client, speech):
     satellite = make_satellite()
 
