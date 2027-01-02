@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
+from .arbiter import Arbiter
 from .media import MediaStore
 from .satellite import InvalidWakeWord, NotConnected, Satellite, Unsupported
 from .settings import Settings
@@ -187,6 +188,7 @@ def main() -> FastAPI:
         settings.webhook_token,
         settings.webhook_timeout_seconds,
     )
+    arbiter = Arbiter()
     satellites = {
         config.id: Satellite(
             config,
@@ -200,6 +202,7 @@ def main() -> FastAPI:
             speech,
             webhook,
             media,
+            arbiter,
             settings.max_command_seconds,
             settings.announce_timeout_seconds,
         )

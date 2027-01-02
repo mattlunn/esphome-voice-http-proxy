@@ -68,6 +68,7 @@ Interactive API docs are served at `/docs`.
 - **Satellites must be able to reach `PUBLIC_URL`.** They fetch the reply audio from it, so it's an address on your LAN, not `localhost`, and port 8000 has to be published. Audio files are served without the API token, under unguessable names that expire after 10 minutes.
 - **Use IP addresses (or DHCP reservations) for `host`.** `.local` names need mDNS, which doesn't cross Docker's default bridge network. Either use IPs, or run the proxy with `network_mode: host`.
 - **The satellite needs an API encryption key you know.** Home Assistant normally sets one when it adopts a device. Without Home Assistant, flash your own ESPHome config with `api: encryption: key:` set, and `reboot_timeout: 0s` so it doesn't reboot when nothing is connected. For the Voice PE, that's the official config as a [package](https://esphome.io/components/packages/) plus your own `wifi`, `api` and `ota` sections.
+- **Every satellite that hears the wake word answers.** When several wake within 1.5 seconds of each other, the proxy logs which heard the command most clearly over its own background noise, but doesn't act on it yet.
 - **Wake words are the ones in the satellite's firmware.** `GET /satellites/{id}` lists them. The Voice PE's official firmware has `okay_nabu`, `hey_jarvis` and `hey_mycroft`; ESPHome's [model repository](https://github.com/esphome/micro-wake-word-models) has others, such as `alexa`, which you can add to `micro_wake_word: models:` in your own config.
 
 ### Versions

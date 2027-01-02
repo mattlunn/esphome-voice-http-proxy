@@ -12,6 +12,7 @@ from aioesphomeapi import (
     VoiceAssistantTimerEventType,
 )
 
+from .arbiter import Arbiter
 from .media import MediaStore
 from .settings import SatelliteConfig
 
@@ -55,6 +56,7 @@ class Satellite:
         speech: SpeechService,
         webhook: WebhookService,
         media: MediaStore,
+        arbiter: Arbiter,
         max_command_seconds: float,
         announce_timeout_seconds: float,
     ) -> None:
@@ -63,6 +65,7 @@ class Satellite:
         self._speech = speech
         self._webhook = webhook
         self._media = media
+        self._arbiter = arbiter
         self._max_command_seconds = max_command_seconds
         self._announce_timeout_seconds = announce_timeout_seconds
         self._reconnect: ReconnectLogic | None = None
@@ -278,8 +281,14 @@ class Satellite:
     ) -> None:
         self._event(VoiceAssistantEventType.VOICE_ASSISTANT_STT_START)
 
+        # Only a wake word can be heard by several satellites, unlike a button or a follow-up.
+        hearing = self._arbiter.start(self.config.id) if wake_word is not None else None
+
         async def chunks() -> AsyncIterator[bytes]:
             while (chunk := await audio.get()) is not None:
+                if hearing is not None:
+                    hearing.add(chunk)
+
                 yield chunk
 
         try:
@@ -293,6 +302,9 @@ class Satellite:
                 raise _PipelineError("stt-timeout", "Took too long to hear a command") from error
 
             raise _PipelineError("stt-failed", f"Speech-to-text failed: {error}") from error
+
+        if hearing is not None:
+            self._arbiter.report(hearing)
 
         # Tells the device to stop streaming the microphone and wait for a reply, so it mustn't be
         # sent when the device has cancelled the command.
