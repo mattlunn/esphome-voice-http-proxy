@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from aioesphomeapi import VoiceAssistantFeature
 
+from esphome_voice_http_proxy.arbiter import Arbiter
 from esphome_voice_http_proxy.media import MediaStore
 from esphome_voice_http_proxy.satellite import Satellite
 from esphome_voice_http_proxy.settings import SatelliteConfig
@@ -150,11 +151,18 @@ def media() -> MediaStore:
 
 
 @pytest.fixture
-def make_satellite(client, speech, webhook, media):
-    def make(wake_word: str | None = None, max_command_seconds: float = 5) -> Satellite:
+def arbiter() -> Arbiter:
+    return Arbiter()
+
+
+@pytest.fixture
+def make_satellite(client, speech, webhook, media, arbiter):
+    def make(
+        wake_word: str | None = None, max_command_seconds: float = 5, satellite_id: str = "kitchen"
+    ) -> Satellite:
         return Satellite(
             SatelliteConfig(
-                id="kitchen",
+                id=satellite_id,
                 host="192.0.2.10",
                 port=6053,
                 encryption_key=None,
@@ -164,6 +172,7 @@ def make_satellite(client, speech, webhook, media):
             speech,
             webhook,
             media,
+            arbiter,
             max_command_seconds=max_command_seconds,
             announce_timeout_seconds=30,
         )
