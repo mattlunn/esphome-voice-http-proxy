@@ -168,6 +168,7 @@ class Satellite:
     async def handle_stop(self, abort: bool) -> None:
         if abort:
             self._cancel_pipeline()
+            self._event(VoiceAssistantEventType.VOICE_ASSISTANT_RUN_END)
         elif self._audio is not None:
             self._audio.put_nowait(None)
 
@@ -285,14 +286,17 @@ class Satellite:
             text = await asyncio.wait_for(
                 self._speech.transcribe(chunks()), self._max_command_seconds
             )
-        except TimeoutError as error:
-            raise _PipelineError("stt-timeout", "Took too long to hear a command") from error
         except Exception as error:
-            raise _PipelineError("stt-failed", f"Speech-to-text failed: {error}") from error
-        finally:
-            # Tells the device to stop streaming the microphone.
             self._event(VoiceAssistantEventType.VOICE_ASSISTANT_STT_VAD_END)
 
+            if isinstance(error, TimeoutError):
+                raise _PipelineError("stt-timeout", "Took too long to hear a command") from error
+
+            raise _PipelineError("stt-failed", f"Speech-to-text failed: {error}") from error
+
+        # Tells the device to stop streaming the microphone and wait for a reply, so it mustn't be
+        # sent when the device has cancelled the command.
+        self._event(VoiceAssistantEventType.VOICE_ASSISTANT_STT_VAD_END)
         self._event(VoiceAssistantEventType.VOICE_ASSISTANT_STT_END, {"text": text})
 
         if not text.strip():
